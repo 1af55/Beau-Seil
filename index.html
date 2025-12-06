@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeauSoleil - Trouvez la voiture qui vous ressemble</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066ff;
+            --primary-dark: #0052cc;
+            --secondary: #ff6b35;
+            --dark: #0a0e27;
+            --dark-light: #1a1f3a;
+            --text: #e8eaf6;
+            --text-muted: #9fa8da;
+            --success: #4caf50;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.3), rgba(255, 107, 53, 0.2));
+        }
+
+        .hero-content {
+            position: relative;
+            text-align: center;
+            padding: 2rem;
+            max-width: 900px;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .hero .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: var(--text-muted);
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #0080ff);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0, 102, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Section commune */
+        section {
+            padding: 6rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-intro {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 3rem;
+        }
+
+        /* Inventaire */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--dark-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .vehicle-card {
+            background: var(--dark-light);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .vehicle-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 102, 255, 0.2);
+        }
+
+        .vehicle-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .vehicle-info {
+            padding: 1.5rem;
+        }
+
+        .vehicle-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .vehicle-price {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .vehicle-features {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .feature-badge {
+            padding: 0.3rem 0.8rem;
+            background: rgba(0, 102, 255, 0.2);
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .vehicle-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+        }
+
+        .btn-small {
+            padding: 0.7rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Image Carousel */
+        .image-carousel {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .vehicle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .vehicle-image.active {
+            display: block;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s;
+        }
+
+        .carousel-btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .carousel-btn.prev {
+            left: 10px;
+        }
+
+        .carousel-btn.next {
+            right: 10px;
+        }
+
+        .carousel-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            background: rgba(255, 255, 255, 1);
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        .dot:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-box {
+            background: var(--dark-light);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-box h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        /* Financement */
+        .financement-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .finance-section {
+            background: var(--dark-light);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .finance-section h3 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        input, textarea, select {
+            padding: 1rem;
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Témoignages */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .testimonial-card {
+            background: var(--dark-light);
+            padding: 2rem;
+            border-radius: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stars {
+            color: #ffd700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-author {
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Processus */
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .step {
+            text-align: center;
+            padding: 2rem;
+            background: var(--dark-light);
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+        }
+
+        /* Contact */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .contact-info {
+            background: var(--dark-light);
+            padding: 2rem;
+            border-radius: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--dark);
+            border-radius: 10px;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-light);
+            padding: 3rem 5%;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .social-icon:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .financement-content,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .vehicle-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations supplémentaires */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-content {
+            animation: fadeInUp 1s ease, float 6s ease-in-out infinite 1s;
+        }
+        
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="logo">BeauSoleil</div>
+            <ul class="nav-links">
+                <li><a href="#inventaire">Inventaire</a></li>
+                <li><a href="#apropos">À propos</a></li>
+                <li><a href="#financement">Financement</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <video class="hero-video" autoplay muted loop playsinline poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'%3E%3Crect fill='%230a0e27' width='1920' height='1080'/%3E%3C/svg%3E">
+             <source src="video/video1.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Trouvez la voiture qui vous ressemble</h1>
+            <p class="subtitle">Sélection premium · Financement simple · Reprise immédiate</p>
+            <p class="tagline">Découvrez, essayez, repartez — tout est simple chez BeauSoleil.</p>
+            <div class="cta-group">
+                <a href="#inventaire" class="btn btn-primary">Voir l'inventaire</a>
+                <a href="#contact" class="btn btn-secondary">Réserver un essai</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inventaire -->
+    <section id="inventaire">
+        <h2>Notre stock — véhicules disponibles</h2>
+        <p class="section-intro">Parc renouvelé quotidiennement : voitures récentes, contrôles certifiés et garanties. Filtrez par marque, prix, année et kilométrage.</p>
+        
+        <div class="filters">
+            <button class="filter-btn active">Tous</button>
+            <button class="filter-btn">Citadines</button>
+            <button class="filter-btn">SUV</button>
+            <button class="filter-btn">Berlines</button>
+            <button class="filter-btn">Électriques</button>
+        </div>
+
+        <div class="vehicle-grid">
+            <div class="vehicle-card">
+                <div class="image-carousel">
+                    <img src="image/img1.avif" alt="Toyota (Prius) - BeauSoleil" class="vehicle-image active">
+                    <img src="image/img2.jpg" alt="Toyota (Prius) - BeauSoleil" class="vehicle-image">
+                    <img src="image/img3.jpg" alt="Toyota (Prius) - BeauSoleil" class="vehicle-image">
+                    <button class="carousel-btn prev" onclick="changeSlide(this, -1)">❮</button>
+                    <button class="carousel-btn next" onclick="changeSlide(this, 1)">❯</button>
+                    <div class="carousel-dots">
+                        <span class="dot active" onclick="currentSlide(this, 0)"></span>
+                        <span class="dot" onclick="currentSlide(this, 1)"></span>
+                        <span class="dot" onclick="currentSlide(this, 2)"></span>
+                    </div>
+                </div>
+                <div class="vehicle-info">
+                    <h3 class="vehicle-title">Toyota (Prius2023)</h3>
+                    <div class="vehicle-price">89 990 € TTC</div>
+                    <div class="vehicle-features">
+                        <span class="feature-badge">1ère main</span>
+                        <span class="feature-badge">Contrôlée</span>
+                        <span class="feature-badge">Garantie 6 mois</span>
+                    </div>
+                    <p>45 000 km • Essence • Manuelle</p>
+                    <div class="vehicle-actions">
+                        <button class="btn btn-primary btn-small">Voir détails</button>
+                        <button class="btn btn-secondary btn-small">Réserver un essai</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vehicle-card">
+                <div class="image-carousel">
+                    <img src="image/pv1.avif" alt="Honda (Civic, CR-V, Accord) - BeauSoleil" class="vehicle-image active">
+                    <img src="image/pv2.png" alt="Honda (Civic, CR-V, Accord) - BeauSoleil" class="vehicle-image">
+                    <img src="image/pv3.avif" alt="Honda (Civic, CR-V, Accord) - BeauSoleil" class="vehicle-image">
+                    <button class="carousel-btn prev" onclick="changeSlide(this, -1)">❮</button>
+                    <button class="carousel-btn next" onclick="changeSlide(this, 1)">❯</button>
+                    <div class="carousel-dots">
+                        <span class="dot active" onclick="currentSlide(this, 0)"></span>
+                        <span class="dot" onclick="currentSlide(this, 1)"></span>
+                        <span class="dot" onclick="currentSlide(this, 2)"></span>
+                    </div>
+                </div>
+                <div class="vehicle-info">
+                    <h3 class="vehicle-title">Honda (Civic, CR-V, Accord)</h3>
+                    <div class="vehicle-price">88 150 € TTC</div>
+                    <div class="vehicle-features"> 
+                        <span class="feature-badge">1ème main</span>
+                        <span class="feature-badge">Contrôlée</span>
+                        <span class="feature-badge">Garantie 12 mois</span>
+                    </div>
+                    <p>32 000 km • Diesel • Automatique</p>
+                    <div class="vehicle-actions">
+                        <button class="btn btn-primary btn-small">Voir détails</button>
+                        <button class="btn btn-secondary btn-small">Réserver un essai</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vehicle-card">
+                <div class="image-carousel">
+                    <img src="image/ss1.jpg" alt="Nissan (Qashqai, Leaf 2020) - BeauSoleil" class="vehicle-image active">
+                    <img src="image/ss2.png" alt="Nissan (Qashqai, Leaf 2020) - BeauSoleil" class="vehicle-image">
+                    <img src="image/ss3.jpg" alt="Nissan (Qashqai, Leaf 2020) - BeauSoleil" class="vehicle-image">
+                    <button class="carousel-btn prev" onclick="changeSlide(this, -1)">❮</button>
+                    <button class="carousel-btn next" onclick="changeSlide(this, 1)">❯</button>
+                    <div class="carousel-dots">
+                        <span class="dot active" onclick="currentSlide(this, 0)"></span>
+                        <span class="dot" onclick="currentSlide(this, 1)"></span>
+                        <span class="dot" onclick="currentSlide(this, 2)"></span>
+                    </div>
+                </div>
+                <div class="vehicle-info">
+                    <h3 class="vehicle-title">Nissan (Qashqai, Leaf 2020)</h3>
+                    <div class="vehicle-price">82 400 € TTC</div>
+                    <div class="vehicle-features">
+                        <span class="feature-badge">1ère main</span>
+                        <span class="feature-badge">Contrôlée</span>
+                        <span class="feature-badge">Garantie 12 mois</span>
+                    </div>
+                    <p>58 000 km • Diesel • Automatique</p>
+                    <div class="vehicle-actions">
+                        <button class="btn btn-primary btn-small">Voir détails</button>
+                        <button class="btn btn-secondary btn-small">Réserver un essai</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vehicle-card">
+                <div class="image-carousel">
+                    <img src="image/dd1.jpg" alt="Suzuki (Desire, Jimny) - BeauSoleil" class="vehicle-image active">
+                    <img src="image/dd2.jpg" alt="Suzuki (Desire, Jimny) - BeauSoleil" class="vehicle-image">
+                    <img src="image/dd3.jpg" alt="Suzuki (Desire, Jimny) - BeauSoleil" class="vehicle-image">
+                    <button class="carousel-btn prev" onclick="changeSlide(this, -1)">❮</button>
+                    <button class="carousel-btn next" onclick="changeSlide(this, 1)">❯</button>
+                    <div class="carousel-dots">
+                        <span class="dot active" onclick="currentSlide(this, 0)"></span>
+                        <span class="dot" onclick="currentSlide(this, 1)"></span>
+                        <span class="dot" onclick="currentSlide(this, 2)"></span>
+                    </div>
+                </div>
+                <div class="vehicle-info">
+                    <h3 class="vehicle-title">Suzuki (Desire, Jimny)</h3>
+                    <div class="vehicle-price">68 900 € TTC</div>
+                    <div class="vehicle-features">
+                        <span class="feature-badge">1ère main</span>
+                        <span class="feature-badge">Contrôlée</span>
+                        <span class="feature-badge">Garantie 12 mois</span>
+                    </div>
+                    <p>58 000 km • Diesel • Automatique</p>
+                    <div class="vehicle-actions">
+                        <button class="btn btn-primary btn-small">Voir détails</button>
+                        <button class="btn btn-secondary btn-small">Réserver un essai</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vehicle-card">
+                <div class="image-carousel">
+                    <img src="image/a1.jpg" alt="Mitsubishi (Outlander PHEV) - BeauSoleil" class="vehicle-image active">
+                    <img src="image/a2.jpg" alt="Mitsubishi (Outlander PHEV) - BeauSoleil" class="vehicle-image">
+                    <img src="image/a3.jpg" alt="Mitsubishi (Outlander PHEV) - BeauSoleil" class="vehicle-image">
+                    <button class="carousel-btn prev" onclick="changeSlide(this, -1)">❮</button>
+                    <button class="carousel-btn next" onclick="changeSlide(this, 1)">❯</button>
+                    <div class="carousel-dots">
+                        <span class="dot active" onclick="currentSlide(this, 0)"></span>
+                        <span class="dot" onclick="currentSlide(this, 1)"></span>
+                        <span class="dot" onclick="currentSlide(this, 2)"></span>
+                    </div>
+                </div>
+                <div class="vehicle-info">
+                    <h3 class="vehicle-title">Mitsubishi (Outlander PHEV)</h3>
+                    <div class="vehicle-price">87 520 € TTC</div>
+                    <div class="vehicle-features"> 
+                        <span class="feature-badge">1ème main</span>
+                        <span class="feature-badge">Contrôlée</span>
+                        <span class="feature-badge">Garantie 12 mois</span>
+                    </div>
+                    <p>32 000 km • Diesel • Automatique</p>
+                    <div class="vehicle-actions">
+                        <button class="btn btn-primary btn-small">Voir détails</button>
+                        <button class="btn btn-secondary btn-small">Réserver un essai</button>
+                    </div>
+                </div>
+            </div>
+             <div class="vehicle-card">
+                <div class="image-carousel">
+                    <img src="image/ss1.jpg" alt="Mazda (Mazda3, CX-5) - BeauSoleil" class="vehicle-image active">
+                    <img src="image/ss2.png" alt="Mazda (Mazda3, CX-5) - BeauSoleil" class="vehicle-image">
+                    <img src="image/ss3.jpg" alt="Mazda (Mazda3, CX-5) - BeauSoleil" class="vehicle-image">
+                    <button class="carousel-btn prev" onclick="changeSlide(this, -1)">❮</button>
+                    <button class="carousel-btn next" onclick="changeSlide(this, 1)">❯</button>
+                    <div class="carousel-dots">
+                        <span class="dot active" onclick="currentSlide(this, 0)"></span>
+                        <span class="dot" onclick="currentSlide(this, 1)"></span>
+                        <span class="dot" onclick="currentSlide(this, 2)"></span>
+                    </div>
+                </div>
+                <div class="vehicle-info">
+                    <h3 class="vehicle-title">Mazda (Mazda3, CX-5)</h3>
+                    <div class="vehicle-price">74 500 € TTC</div>
+                    <div class="vehicle-features"> 
+                        <span class="feature-badge">1ème main</span>
+                        <span class="feature-badge">Contrôlée</span>
+                        <span class="feature-badge">Garantie 12 mois</span>
+                    </div>
+                    <p>32 000 km • Diesel • Automatique</p>
+                    <div class="vehicle-actions">
+                        <button class="btn btn-primary btn-small">Voir détails</button>
+                        <button class="btn btn-secondary btn-small">Réserver un essai</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <button class="btn btn-primary">Afficher tout le stock</button>
+        </div>
+    </section>
+
+    <!-- À propos -->
+    <section id="apropos">
+        <h2>Pourquoi choisir BeauSoleil ?</h2>
+        
+        <div class="features-grid">
+            <div class="feature-box">
+                <div class="feature-icon">🔍</div>
+                <h3>Confiance et transparence</h3>
+                <p>Chaque véhicule est inspecté par nos techniciens certifiés et livré avec un rapport d'historique complet.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon">💳</div>
+                <h3>Offres sur mesure</h3>
+                <p>Financement flexible, reprise simple et assistance administrative pour faciliter votre achat.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon">🤝</div>
+                <h3>Service client</h3>
+                <p>Notre équipe vous accompagne avant, pendant et après l'achat pour une expérience sans souci.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon">✅</div>
+                <h3>Inspection multipoints</h3>
+                <p>Contrôle rigoureux de tous les véhicules avant mise en vente.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon">🛡️</div>
+                <h3>Garantie & extension</h3>
+                <p>Protection incluse avec possibilité d'extension jusqu'à 3 ans.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon">🔧</div>
+                <h3>Service après-vente</h3>
+                <p>Atelier équipé et pièces d'origine pour l'entretien de votre véhicule.</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+            <button class="btn btn-primary">En savoir plus</button>
+        </div>
+    </section>
+
+    <!-- Financement -->
+    <section id="financement" style="background: var(--dark-light); margin: 0; padding: 6rem 5%; max-width: 100%;">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <h2>Financement, leasing & reprise</h2>
+            <p class="section-intro">Des solutions adaptées à tous les budgets. Simulez en 2 minutes.</p>
+
+            <div class="financement-content">
+                <div class="finance-section">
+                    <h3>💰 Financement</h3>
+                    <p>Crédit classique, LOA/LLD — durée flexible 12–72 mois. Taux compétitifs et réponse rapide.</p>
+                    
+                    <form>
+                        <input type="text" placeholder="Nom complet" required>
+                        <input type="tel" placeholder="Téléphone" required>
+                        <input type="email" placeholder="Email" required>
+                        <input type="text" placeholder="Marque/Modèle souhaité">
+                        <input type="text" placeholder="Budget">
+                        <textarea placeholder="Commentaire" rows="3"></textarea>
+                        <button type="submit" class="btn btn-primary">Simuler mon financement</button>
+                    </form>
+                </div>
+
+                <div class="finance-section">
+                    <h3>🚗 Reprise</h3>
+                    <p>Estimation gratuite et transparente en ligne ou à l'agence. Paiement rapide.</p>
+                    <br>
+                    <h3>🛡️ Assurance & extensions</h3>
+                    <p>Packs entretien et garanties disponibles pour protéger votre investissement.</p>
+                    <br>
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button class="btn btn-secondary">Estimer ma reprise</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+        <h2>Services & garanties</h2>
+        
+        <div class="features-grid">
+            <div class="feature-box">
+                <div class="feature-icon">🔧</div>
+                <h3>Entretien & Révisions</h3>
+                <p>Atelier équipé, pièces d'origine, prise de rendez-vous rapide pour tous vos besoins d'entretien.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon">🛡️</div>
+                <h3>Garantie & assistance</h3>
+                <p>Garantie minimum 3 mois (selon véhicule), options d'extension 1–3 ans. Assistance 24/7 possible.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon">✨</div>
+                <h3>Contrôle & préparation</h3>
+                <p>Rapport complet + nettoyage professionnel avant livraison de chaque véhicule.</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+            <button class="btn btn-primary">Prendre rendez-vous atelier</button>
+        </div>
+    </section>
+
+    <!-- Témoignages -->
+    <section id="temoignages" style="background: var(--dark-light); margin: 0; padding: 6rem 5%; max-width: 100%;">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <h2>Ils nous font confiance</h2>
+            <p class="section-intro">Avis authentiques de clients qui ont acheté chez fauconGrute.</p>
+
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="stars">★★★★★</div>
+                    <p>"Achat simple et rapide. Le conseiller a été très transparent sur l'état du véhicule. Je recommande fauconGrute."</p>
+                    <div class="testimonial-author">Sophie L., Marseille</div>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="stars">★★★★★</div>
+                    <p>"Reprise au meilleur prix et financement rapide. Véhicule livré propre et vérifié."</p>
+                    <div class="testimonial-author">Karim B., Lyon</div>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="stars">★★★★☆</div>
+                    <p>"Très bon service après-vente. Petite remarque sur la paperasse mais tout a été résolu."</p>
+                    <div class="testimonial-author">Marie D., Paris</div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn btn-secondary">Laisser un avis</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Processus -->
+    <section id="processus">
+        <h2>Comment ça marche — en 4 étapes</h2>
+        
+        <div class="process-steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Choisir</h3>
+                <p>Parcourez l'inventaire ou demandez une recherche personnalisée selon vos critères.</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Réserver</h3>
+                <p>Réservez un essai en ligne en 1 clic et choisissez votre créneau horaire.</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Financer / Reprendre</h3>
+                <p>Simulation & accord en ligne. Reprise de votre ancien véhicule possible.</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Récupérer</h3>
+                <p>Livraison à domicile ou retrait en concession selon votre choix.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>À propos de FauconGrute</h4>
+                <p>Votre partenaire de confiance pour l'achat de votre prochaine voiture. Plus de 15 ans d'expérience à votre service.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Liens Rapides</h4>
+                <ul>
+                    <li><a href="#inventaire">Inventaire</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#financing">Financement</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section contact-section">
+                <h4>Contact</h4>
+                <ul class="contact-info">
+                    <li><i class="fas fa-map-marker-alt"></i> 123 Rue de l'Auto, 75000 Paris</li>
+                    <li><i class="fas fa-phone"></i> +33 (0) 6 830 23 634</li>
+                    <li><i class="fas fa-envelope"></i> beau60490@gmail.com</li>
+                </ul>
+                <div class="map-container">
+                   <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.527129684489!2d2.5178671759622153!3d48.867226900085285!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e6126c02531cab%3A0x93b9ccb750043591!2s84%20Rue%20des%20Fr%C3%A8res%20Lumi%C3%A8re%2C%2093330%20Neuilly-sur-Marne%2C%20France!5e0!3m2!1sfr!2sci!4v1762776807333!5m2!1sfr!2sci" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Newsletter</h4>
+                <p>Restez informé de nos dernières offres</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Votre email" required>
+                    <button type="submit" class="btn btn-primary">S'inscrire</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2025 FauconGrute. Tous droits réservés.</p>
+            <div class="legal-links">
+                <a href="#">Mentions légales</a>
+                <a href="#">Politique de confidentialité</a>
+                <a href="#">CGV</a>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script>
+        // Carousel functionality
+        function changeSlide(button, direction) {
+            const carousel = button.closest('.image-carousel');
+            const images = carousel.querySelectorAll('.vehicle-image');
+            const dots = carousel.querySelectorAll('.dot');
+            
+            let currentIndex = 0;
+            for (let i = 0; i < images.length; i++) {
+                if (images[i].classList.contains('active')) {
+                    currentIndex = i;
+                    break;
+                }
+            }
+            
+            let nextIndex = (currentIndex + direction + images.length) % images.length;
+            
+            images.forEach(img => img.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            images[nextIndex].classList.add('active');
+            dots[nextIndex].classList.add('active');
+        }
+        
+        function currentSlide(dot, index) {
+            const carousel = dot.closest('.carousel-dots').closest('.image-carousel');
+            const images = carousel.querySelectorAll('.vehicle-image');
+            const dots = carousel.querySelectorAll('.dot');
+            
+            images.forEach(img => img.classList.remove('active'));
+            dots.forEach(d => d.classList.remove('active'));
+            
+            images[index].classList.add('active');
+            dots[index].classList.add('active');
+        }
+    </script>
+
+    <style>
+        /* Styles du footer */
+        footer {
+            background: var(--dark-light);
+            color: var(--text);
+            padding: 4rem 5% 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-section h4 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-section a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+
+        .social-links a:hover {
+            color: var(--primary);
+        }
+
+        .contact-info li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .newsletter-form .btn {
+            padding: 0.8rem 1.5rem;
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .legal-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .contact-section {
+            grid-column: span 2;
+        }
+
+        .map-container {
+            margin-top: 1.5rem;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .map-container iframe {
+            display: block;
+            width: 100%;
+            height: 200px;
+            border: none;
+        }
+
+        @media (max-width: 992px) {
+            .contact-section {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .legal-links {
+                justify-content: center;
+            }
+        }
+    </style>
